@@ -4,17 +4,36 @@ function AttendanceCalculator() {
   const [totalClasses, setTotalClasses] = useState("");
   const [attendedClasses, setAttendedClasses] = useState("");
 
-  let attendance = "";
+  const total = Number(totalClasses);
+  const attended = Number(attendedClasses);
 
-  if (
-    totalClasses &&
-    attendedClasses &&
-    Number(totalClasses) > 0
-  ) {
-    attendance = (
-      (Number(attendedClasses) / Number(totalClasses)) *
-      100
-    ).toFixed(2);
+  let attendance = "";
+  let message = "";
+
+  if (total > 0 && attended >= 0) {
+    attendance = ((attended / total) * 100).toFixed(2);
+
+    if ((attended / total) >= 0.75) {
+      let bunks = 0;
+
+      while (
+        attended / (total + bunks + 1) >= 0.75
+      ) {
+        bunks++;
+      }
+
+      message = `✅ You can miss ${bunks} more classes and still stay above 75%.`;
+    } else {
+      let needed = 0;
+
+      while (
+        (attended + needed) / (total + needed) < 0.75
+      ) {
+        needed++;
+      }
+
+      message = `❌ You need to attend ${needed} more classes continuously to reach 75%.`;
+    }
   }
 
   return (
@@ -26,9 +45,9 @@ function AttendanceCalculator() {
         placeholder="Total Classes"
         value={totalClasses}
         onChange={(e) => setTotalClasses(e.target.value)}
-        style={{ padding: "10px", margin: "10px" }}
       />
 
+      <br />
       <br />
 
       <input
@@ -36,11 +55,13 @@ function AttendanceCalculator() {
         placeholder="Attended Classes"
         value={attendedClasses}
         onChange={(e) => setAttendedClasses(e.target.value)}
-        style={{ padding: "10px", margin: "10px" }}
       />
 
       {attendance && (
-        <h2>Your Attendance: {attendance}%</h2>
+        <>
+          <h2>Attendance: {attendance}%</h2>
+          <p>{message}</p>
+        </>
       )}
     </div>
   );
